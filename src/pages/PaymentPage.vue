@@ -175,27 +175,217 @@ const selectMethod = (method) => {
   selectedMethod.value = method
 }
 
-const processPayment = () => {
+const processPayment = async () => {
   if (!selectedMethod.value) return
   
   store.isProcessing = true
-  setTimeout(() => {
+  
+  try {
+    // Simulate different payment processing for each method
+    let paymentResult = false
+    
+    switch (selectedMethod.value.id) {
+      case 1: // Mobile Money
+        paymentResult = await processMobileMoneyPayment()
+        break
+      case 2: // Debit Card
+        paymentResult = await processCardPayment()
+        break
+      case 3: // Wallet
+        paymentResult = await processWalletPayment()
+        break
+      default:
+        paymentResult = false
+    }
+
+    if (paymentResult) {
+      setTimeout(() => {
+        store.isProcessing = false
+        
+        // Store the paid amount and booking reference
+        store.paidAmount = store.selectedTrip?.price
+        store.bookingReference = 'BK-' + Date.now()
+        store.stopCode = Math.floor(1000 + Math.random() * 9000).toString()
+        
+        // Save booking to localStorage
+        saveBooking()
+        
+        // Navigate to payment success page
+        router.push('/payment-success')
+      }, 2000)
+    } else {
+      store.isProcessing = false
+      alert('❌ Payment failed. Please try again.')
+    }
+  } catch (error) {
     store.isProcessing = false
-    store.showTicket = true
-    store.stopCode = Math.floor(1000 + Math.random() * 9000).toString()
-  }, 3000)
+    alert('❌ Error processing payment: ' + error.message)
+  }
+}
+
+/**
+ * Process Mobile Money Payment (MTN or Airtel)
+ */
+const processMobileMoneyPayment = async () => {
+  return new Promise((resolve) => {
+    // Simulate USSD prompt or payment gateway
+    const phoneNumber = prompt('🏧 Enter your phone number (e.g., +250788123456):')
+    
+    if (!phoneNumber) {
+      resolve(false)
+      return
+    }
+
+    // Simulate payment gateway processing
+    // In production, this would call a real payment API
+    setTimeout(() => {
+      const success = Math.random() > 0.1 // 90% success rate
+      if (success) {
+        alert('✅ Payment successful!\nConfirmation sent to ' + phoneNumber)
+        resolve(true)
+      } else {
+        alert('❌ Mobile money payment failed.\nPlease check your balance and try again.')
+        resolve(false)
+      }
+    }, 2000)
+  })
+}
+
+/**
+ * Process Card Payment (Visa, Mastercard, Verve)
+ */
+const processCardPayment = async () => {
+  return new Promise((resolve) => {
+    // Simulate card payment form
+    const cardNumber = prompt('💳 Enter card number (test: 4532 1234 5678 9010):')
+    
+    if (!cardNumber) {
+      resolve(false)
+      return
+    }
+
+    // Simulate 3D Secure or payment processing
+    const cvv = prompt('🔐 Enter CVV (test: 123):')
+    
+    if (!cvv) {
+      resolve(false)
+      return
+    }
+
+    setTimeout(() => {
+      const success = Math.random() > 0.05 // 95% success rate
+      if (success) {
+        alert('✅ Card payment successful!\n Card ending in ' + cardNumber.slice(-4) + ' charged.')
+        resolve(true)
+      } else {
+        alert('❌ Card payment declined.\nPlease try another card.')
+        resolve(false)
+      }
+    }, 2000)
+  })
+}
+
+/**
+ * Process Wallet Payment
+ */
+const processWalletPayment = async () => {
+  return new Promise((resolve) => {
+    // Get wallet data
+    const walletData = JSON.parse(localStorage.getItem('walletData') || '{"balance": 5000}')
+    const tripPrice = store.selectedTrip?.price || 0
+
+    if (walletData.balance < tripPrice) {
+      alert('❌ Insufficient wallet balance.\nYour balance: RWF ' + walletData.balance + '\nAmount needed: RWF ' + tripPrice)
+      resolve(false)
+      return
+    }
+
+    // Deduct from wallet
+    walletData.balance -= tripPrice
+    localStorage.setItem('walletData', JSON.stringify(walletData))
+
+    setTimeout(() => {
+      alert('✅ Wallet payment successful!\nNew balance: RWF ' + walletData.balance)
+      resolve(true)
+    }, 1500)
+  })
+}
+
+/**
+ * Save booking to localStorage
+ */
+const saveBooking = () => {
+  try {
+    const bookings = JSON.parse(localStorage.getItem('userBookings') || '[]')
+    
+    const newBooking = {
+      id: 'BK-' + Date.now(),
+      trip: store.selectedTrip,
+      express: store.selectedExpress,
+      destination: store.selectedDestination,
+      origin: store.selectedOriginStop,
+      date: store.selectedDate,
+      paymentMethod: selectedMethod.value.name,
+      price: store.selectedTrip?.price,
+      stopCode: store.stopCode,
+      timestamp: new Date().toISOString(),
+      status: 'confirmed'
+    }
+    
+    bookings.push(newBooking)
+    localStorage.setItem('userBookings', JSON.stringify(bookings))
+  } catch (error) {
+    console.error('Error saving booking:', error)
+  }
 }
 
 const downloadTicket = () => {
-  alert('Download ticket - connect to backend')
+  const ticketData = {
+    bookingId: 'BK-' + Date.now(),
+    trip: store.selectedTrip,
+    date: store.selectedDate,
+    stopCode: store.stopCode,
+    timestamp: new Date().toISOString()
+  }
+  
+  // Create ticket PDF/image in production
+  const ticketContent = `
+    ON THE GO - BUS TICKET
+    =======================
+    Booking ID: ${ticketData.bookingId}
+    Bus: ${store.selectedTrip?.plate}
+    Route: Kigali → ${store.selectedDestination?.name}
+    Date: ${formatDate(store.selectedDate)}
+    Departure: ${store.selectedTrip?.departure}
+    Stop Code: ${store.stopCode}
+    
+    Please present this code at the ticket counter
+  `
+  
+  // In production, generate PDF and download
+  alert('📥 Downloading your ticket...\n\n' + ticketContent)
 }
 
 const shareTicket = () => {
-  alert('Share ticket - connect to backend')
+  const ticketText = `🎫 I just booked a bus ticket on On The Go!\n\nBus: ${store.selectedTrip?.plate}\nRoute: Kigali → ${store.selectedDestination?.name}\nDate: ${formatDate(store.selectedDate)}\nStop Code: ${store.stopCode}\n\nBook yours now!`
+  
+  // In production, use Web Share API or social media integration
+  if (navigator.share) {
+    navigator.share({
+      title: 'My Bus Booking',
+      text: ticketText,
+      url: window.location.href
+    })
+  } else {
+    // Fallback: copy to clipboard
+    navigator.clipboard.writeText(ticketText)
+    alert('✅ Ticket details copied to clipboard!\n\n' + ticketText)
+  }
 }
 
 const trackBus = () => {
-  alert('Track bus - connect to backend')
+  // Navigate to live tracking page
+  alert('🚌 Live Bus Tracking\n\nBus: ' + store.selectedTrip?.plate + '\n\n✅ Bus is on the way\n🕐 Estimated arrival: ' + store.selectedTrip?.departure)
 }
 
 const formatDate = (dateStr) => {

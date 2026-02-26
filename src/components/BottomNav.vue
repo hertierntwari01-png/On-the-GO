@@ -2,7 +2,7 @@
   <div>
     <!-- Mobile Bottom Nav (< 500px) -->
     <nav class="bottom-nav mobile-nav">
-      <div :class="['nav-item', { active: isActive('/') }]" @click="goTo('/')">
+      <div :class="['nav-item', { active: isActive('/home') }]" @click="goTo('/home')">
         <i class="fas fa-home"></i>
         <span>{{ t.home }}</span>
       </div>
@@ -14,9 +14,9 @@
         <i class="fas fa-map-marker-alt"></i>
         <span>{{ t.track }}</span>
       </div>
-      <div :class="['nav-item', { active: isActive('/planner') }]" @click="goTo('/planner')">
-        <i class="fas fa-calendar-alt"></i>
-        <span>{{ t.planner }}</span>
+      <div :class="['nav-item', { active: isActive('/profile') }]" @click="goTo('/profile')">
+        <i class="fas fa-user"></i>
+        <span>{{ t.profile || 'Profile' }}</span>
       </div>
     </nav>
 
@@ -42,8 +42,8 @@
         <div class="nav-section">
           <div class="nav-section-title" v-if="sidebarOpen">{{ t.main }}</div>
           <div 
-            :class="['sidebar-item', { active: isActive('/') }]" 
-            @click="goTo('/')"
+            :class="['sidebar-item', { active: isActive('/home') }]" 
+            @click="goTo('/home')"
           >
             <i class="fas fa-home"></i>
             <span v-if="sidebarOpen">{{ t.home }}</span>
@@ -86,9 +86,12 @@
             <i class="fas fa-map-marker-alt"></i>
             <span v-if="sidebarOpen">{{ t.track }}</span>
           </div>
-          <div class="sidebar-item">
-            <i class="fas fa-user"></i>
-            <span v-if="sidebarOpen">{{ t.account }}</span>
+          <div 
+            :class="['sidebar-item', { active: isActive('/profile') }]" 
+            @click="goTo('/profile')"
+          >
+            <i class="fas fa-user-circle"></i>
+            <span v-if="sidebarOpen">{{ t.profile || 'Profile' }}</span>
           </div>
         </div>
       </div>

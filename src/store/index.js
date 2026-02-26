@@ -72,6 +72,10 @@ export const searchStops = (query, city = null) => {
 
 // Shared state for passing data between pages
 export const store = reactive({
+  // User Authentication
+  user: typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('user') || 'null') : null,
+  token: typeof window !== 'undefined' ? localStorage.getItem('token') : null,
+  
   // Selected data
   selectedExpress: null,
   selectedTrip: null,
@@ -86,6 +90,8 @@ export const store = reactive({
   showTicket: false,
   isProcessing: false,
   stopCode: '',
+  paidAmount: 0,
+  bookingReference: '',
   
   // Desktop sidebar state
   sidebarOpen: true,
@@ -231,5 +237,7 @@ export const store = reactive({
     this.showTicket = false
     this.isProcessing = false
     this.stopCode = ''
+    this.paidAmount = 0
+    this.bookingReference = ''
   }
 })
