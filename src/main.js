@@ -19,6 +19,11 @@ import TrackPage from './pages/TrackPage.vue'
 import AccountPage from './pages/AccountPage.vue'
 import ProfilePage from './pages/ProfilePage.vue'
 
+// Wallet Pages
+import WalletView from './pages/wallet/WalletView.vue'
+import EntryDetailView from './pages/wallet/EntryDetailView.vue'
+import NewEntryView from './pages/wallet/NewEntryView.vue'
+
 const routes = [
     { path: '/', component: AuthGatePage },
     { path: '/home', component: LandingPage },
@@ -33,6 +38,10 @@ const routes = [
     { path: '/track', component: TrackPage },
     { path: '/account', component: AccountPage },
     { path: '/profile', component: ProfilePage },
+    // Wallet routes
+    { path: '/wallet', component: WalletView },
+    { path: '/wallet/entry/new', component: NewEntryView },
+    { path: '/wallet/entry/:id', component: EntryDetailView },
 ]
 
 const router = createRouter({

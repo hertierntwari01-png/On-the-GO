@@ -2,6 +2,7 @@ import express from 'express'
 import cors from 'cors'
 import dotenv from 'dotenv'
 import authRoutes from './routes/authRoutes.js'
+import walletRoutes from './routes/wallet.routes.js'
 
 dotenv.config()
 
@@ -13,6 +14,7 @@ app.use(express.json())
 
 // Routes
 app.use('/api/auth', authRoutes)
+app.use('/api/wallet', walletRoutes)
 
 // Health check
 app.get('/api/health', (req, res) => {

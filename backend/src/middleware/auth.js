@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken'
 
-export const auth = async (req, res, next) => {
+export const authMiddleware = async (req, res, next) => {
   try {
     const token = req.headers.authorization?.split(' ')[1]
 
@@ -21,3 +21,6 @@ export const auth = async (req, res, next) => {
     })
   }
 }
+
+// Alias for backwards compatibility
+export const auth = authMiddleware

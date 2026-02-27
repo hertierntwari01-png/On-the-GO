@@ -10,9 +10,9 @@
         <i class="fas fa-bus"></i>
         <span>{{ t.express }}</span>
       </div>
-      <div :class="['nav-item', { active: isActive('/track') }]" @click="goTo('/track')">
-        <i class="fas fa-map-marker-alt"></i>
-        <span>{{ t.track }}</span>
+      <div :class="['nav-item', { active: isActive('/wallet') }]" @click="goTo('/wallet')">
+        <i class="fas fa-wallet"></i>
+        <span>{{ t.wallet?.myWallet || 'Wallet' }}</span>
       </div>
       <div :class="['nav-item', { active: isActive('/profile') }]" @click="goTo('/profile')">
         <i class="fas fa-user"></i>
